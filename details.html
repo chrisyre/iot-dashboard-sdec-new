@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Location Details - SDEC Dashboard</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+    
+    body { 
+        font-family: "Poppins", sans-serif; 
+        margin:0; 
+        padding:0; 
+        background: linear-gradient(135deg, #f0f4f0 0%, #e0f2e9 100%);
+        min-height: 100vh;
+    }
+    
+    header {
+        background: linear-gradient(90deg, #2e7d32, #66bb6a);
+        color: white;
+        padding: 1.2rem 2rem;
+        text-align: center;
+        border-radius: 0 0 15px 15px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    header::before {
+        content: "";
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%);
+        pointer-events: none;
+    }
+    
+    header h1 { 
+        font-size: 1.6rem; 
+        font-weight: 600;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .container { 
+        padding: 1.5rem; 
+        display: flex; 
+        flex-direction: column; 
+        gap: 1.5rem; 
+        max-width: 800px; 
+        margin: auto; 
+    }
+    
+    .panel { 
+        background: white; 
+        padding: 1.5rem; 
+        border-radius: 12px; 
+        box-shadow: 0 4px 12px rgba(0,0,0,0.08); 
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .panel::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 4px;
+        background: linear-gradient(to right, #2e7d32, #66bb6a);
+    }
+    
+    .panel:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 16px rgba(0,0,0,0.12);
+    }
+    
+    .panel h3 { 
+        color: #2e7d32; 
+        margin-bottom: 1rem; 
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+        font-size: 1.2rem;
+    }
+    
+    .stats-grid { 
+        display: grid; 
+        grid-template-columns: 1fr 1fr 1fr 1fr; 
+        gap: 0.8rem; 
+        margin-top: 1rem; 
+    }
+    
+    .stat-item { 
+        background: #e8f5e9; 
+        padding: 0.8rem; 
+        border-radius: 8px; 
+        text-align: center; 
+        transition: all 0.3s ease;
+    }
+    
+    .stat-item:hover {
+        background: #c8e6c9;
+        transform: translateY(-3px);
+    }
+    
+    .stat-value { 
+        font-weight: bold; 
+        font-size: 1.3rem; 
+        color: #2e7d32; 
+    }
+    
+    .stat-label { 
+        font-size: 0.8rem; 
+        color: #555; 
+    }
+    
+    .iot-params { 
+        display: grid; 
+        grid-template-columns: 1fr 1fr; 
+        gap: 0.8rem; 
+        margin-top: 1rem; 
+    }
+    
+    .param-item { 
+        background: #f5f5f5; 
+        padding: 0.8rem; 
+        border-radius: 8px; 
+        font-size: 0.9rem; 
+        transition: all 0.3s ease;
+    }
+    
+    .param-item:hover {
+        background: #e0e0e0;
+        transform: translateY(-3px);
+    }
+    
+    .param-value { 
+        font-weight: bold; 
+        color: #2e7d32; 
+        font-size: 1rem;
+    }
+    
+    .back-btn { 
+        margin-top: 1rem; 
+        padding: 0.7rem 1.5rem; 
+        border: none; 
+        border-radius: 8px; 
+        background: #2e7d32; 
+        color: white; 
+        cursor: pointer; 
+        font-weight: 500;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        justify-content: center;
+        box-shadow: 0 3px 6px rgba(0,0,0,0.1);
+    }
+    
+    .back-btn:hover { 
+        background: #1b5e20; 
+        transform: translateY(-2px);
+        box-shadow: 0 5px 10px rgba(0,0,0,0.2);
+    }
+    
+    .location-info {
+        display: flex;
+        flex-direction: column;
+        gap: 0.8rem;
+    }
+    
+    .info-item {
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+        padding: 0.5rem 0;
+    }
+    
+    .info-item i {
+        color: #2e7d32;
+        width: 20px;
+    }
+    
+    .projects-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin-top: 0.5rem;
+    }
+    
+    .project-tag {
+        background: #e0f2f1;
+        padding: 0.4rem 0.8rem;
+        border-radius: 20px;
+        font-size: 0.85rem;
+        transition: all 0.3s ease;
+    }
+    
+    .project-tag:hover {
+        background: #b2dfdb;
+        transform: translateY(-2px);
+    }
+    
+    @media (max-width: 768px) {
+        .container {
+            padding: 1rem;
+        }
+        
+        .stats-grid {
+            grid-template-columns: 1fr 1fr;
+        }
+        
+        .iot-params {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+</head>
+<body>
+<header>
+    <h1><i class="fas fa-info-circle"></i> SDEC Dashboard - Location Details</h1>
+</header>
+<div class="container">
+    <div class="panel" id="detailsPanel">
+        <!-- Location details will appear here -->
+    </div>
+    <button class="back-btn" onclick="history.back()"><i class="fas fa-arrow-left"></i> Back to Status</button>
+</div>
+
+<script>
+// Full location data from iotdashboard
+const locationDataFull = {
+    "santubong": { 
+        description: "Precision Discipline Farming", 
+        category:"farming", 
+        agency:"SDEC", 
+        division:"Kuching", 
+        specificLocation:"Santubong", 
+        online:6, 
+        offline:0, 
+        total:6, 
+        status:"online", 
+        projects:["Precision Farming","Smart Irrigation"], 
+        iotParams:{"Soil Moisture":"65%","Temperature":"28°C","Humidity":"75%","Rainfall":"12mm"} 
+    },
+    "rampangi": { 
+        description: "Smart Farming TKPM Rampangi", 
+        category:"farming", 
+        agency:"DoA", 
+        division:"Kuching", 
+        specificLocation:"Rampangi", 
+        online:29, 
+        offline:1, 
+        total:30, 
+        status:"online", 
+        projects:["Crop Monitoring","Yield Optimization"], 
+        iotParams:{"Soil Moisture":"58%","Temperature":"30°C","Humidity":"80%","Rainfall":"8mm"} 
+    },
+    "semenggok-1": { 
+        description: "Smart Farming ARC Semenggok", 
+        category:"farming", 
+        agency:"DoA", 
+        division:"Kuching", 
+        specificLocation:"Semenggok", 
+        online:3, 
+        offline:0, 
+        total:3, 
+        status:"online", 
+        projects:["Agricultural Research","Crop Testing"], 
+        iotParams:{"Soil Moisture":"62%","Temperature":"27°C","Humidity":"78%","Rainfall":"10mm"} 
+    },
+    "semenggok-2": { 
+        description: "Smart Farming IPS Semenggok", 
+        category:"farming", 
+        agency:"DoA", 
+        division:"Kuching", 
+        specificLocation:"Semenggok", 
+        online:3, 
+        offline:0, 
+        total:3, 
+        status:"online", 
+        projects:["Integrated Pest System","Crop Protection"], 
+        iotParams:{"Soil Moisture":"60%","Temperature":"29°C","Humidity":"76%","Pest Activity":"Low"} 
+    },
+    "oya": { 
+        description: "Smart Farming ATC Oya", 
+        category:"farming", 
+        agency:"DoA", 
+        division:"Sibu", 
+        specificLocation:"Oya", 
+        online:3, 
+        offline:0, 
+        total:3, 
+        status:"online", 
+        projects:["Agricultural Training","Crop Demonstration"], 
+        iotParams:{"Soil Moisture":"55%","Temperature":"31°C","Humidity":"82%","Rainfall":"15mm"} 
+    },
+    "sg-baji": { 
+        description: "IoT Agropark Sg. Baji", 
+        category:"farming", 
+        agency:"MFICORD & LCDA", 
+        division:"Sarikei", 
+        specificLocation:"Sg. Baji", 
+        online:0, 
+        offline:60, 
+        total:60, 
+        status:"offline", 
+        projects:["Agropark Development","Community Farming"], 
+        iotParams:{"Soil Moisture":"N/A","Temperature":"N/A","Humidity":"N/A","System Status":"Offline"} 
+    },
+    "kabuloh": { 
+        description: "Smart Farming ARC Kabuloh", 
+        category:"farming", 
+        agency:"DoA", 
+        division:"Miri", 
+        specificLocation:"Kabuloh", 
+        online:9, 
+        offline:0, 
+        total:9, 
+        status:"online", 
+        projects:["Northern Region Farming","Crop Research"], 
+        iotParams:{"Soil Moisture":"63%","Temperature":"26°C","Humidity":"74%","Rainfall":"18mm"} 
+    },
+    "lubok-antusg": { 
+        description: "Batang Ai Aquaculture System Sg. Sebiew", 
+        category:"aquaculture", 
+        agency:"RECODA", 
+        division:"Sri Aman", 
+        specificLocation:"Lubok Antu", 
+        online:0, 
+        offline:5, 
+        total:5, 
+        status:"offline", 
+        projects:["Aquaculture Development","Fish Farming"], 
+        iotParams:{"Water Temperature":"N/A","pH Level":"N/A","Oxygen Level":"N/A","System Status":"Offline"} 
+    },
+    "sg-sebiew": { 
+        description: "Aquaculture System Sg. Sebiew", 
+        category:"aquaculture", 
+        agency:"DoA", 
+        division:"Bintulu", 
+        specificLocation:"Sg Sebiew", 
+        online:0, 
+        offline:20, 
+        total:20, 
+        status:"offline", 
+        projects:["Coastal Aquaculture","Marine Farming"], 
+        iotParams:{"Water Temperature":"N/A","pH Level":"N/A","Oxygen Level":"N/A","System Status":"Offline"} 
+    },
+    "cattle-farm": { 
+        description: "Cattle Farm", 
+        category:"livestock", 
+        agency:"DVSS", 
+        division:"Sri Aman", 
+        specificLocation:"Not specified", 
+        online:0, 
+        offline:10, 
+        total:10, 
+        status:"offline", 
+        projects:["Livestock Management","Animal Health"], 
+        iotParams:{"Temperature":"N/A","Humidity":"N/A","Feed Level":"N/A","System Status":"Offline"} 
+    }
+};
+
+// Get location from query string
+const urlParams = new URLSearchParams(window.location.search);
+const locationKey = urlParams.get('location');
+
+const data = locationDataFull[locationKey];
+const detailsPanel = document.getElementById('detailsPanel');
+
+if(data){
+    const statusClass = data.status==="online"?"status-online":"status-offline";
+    const statusIcon = data.status==="online"?"fas fa-circle-check":"fas fa-circle-xmark";
+    
+    const projectsHTML = data.projects.map(proj => 
+        `<span class="project-tag">${proj}</span>`
+    ).join('');
+    
+    detailsPanel.innerHTML = `
+        <h3><i class="fas fa-location-dot"></i> ${data.description}</h3>
+        <div class="location-info">
+            <div class="info-item">
+                <i class="fas fa-tag"></i>
+                <div><strong>Category:</strong> ${data.category.charAt(0).toUpperCase()+data.category.slice(1)}</div>
+            </div>
+            <div class="info-item">
+                <i class="fas fa-building"></i>
+                <div><strong>Agency:</strong> ${data.agency}</div>
+            </div>
+            <div class="info-item">
+                <i class="fas fa-map-marker-alt"></i>
+                <div><strong>Division:</strong> ${data.division}</div>
+            </div>
+            <div class="info-item">
+                <i class="fas fa-location-dot"></i>
+                <div><strong>Location:</strong> ${data.specificLocation}</div>
+            </div>
+            <div class="info-item">
+                <i class="${statusIcon} ${statusClass}"></i>
+                <div><strong>Status:</strong> <span class="${statusClass}">${data.status.toUpperCase()}</span></div>
+            </div>
+            <div class="info-item">
+                <i class="fas fa-project-diagram"></i>
+                <div><strong>Projects:</strong></div>
+            </div>
+            <div class="projects-list">
+                ${projectsHTML}
+            </div>
+        </div>
+        <div class="stats-grid">
+            <div class="stat-item">
+                <div class="stat-value" style="color:#4caf50;">${data.online}</div>
+                <div class="stat-label">Online</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" style="color:#f44336;">${data.offline}</div>
+                <div class="stat-label">Offline</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">${data.total}</div>
+                <div class="stat-label">Total</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value ${statusClass}">${data.status.toUpperCase()}</div>
+                <div class="stat-label">Status</div>
+            </div>
+        </div>
+        <div class="iot-params">
+            ${Object.entries(data.iotParams).map(([param,val]) => 
+                `<div class="param-item">
+                    <div>${param}</div>
+                    <div class="param-value">${val}</div>
+                </div>`
+            ).join('')}
+        </div>
+    `;
+} else {
+    detailsPanel.innerHTML = `
+        <h3><i class="fas fa-exclamation-triangle"></i> Location Not Found</h3>
+        <p>The requested location could not be found. Please check the URL and try again.</p>
+    `;
+}
+</script>
+</body>
+</html>

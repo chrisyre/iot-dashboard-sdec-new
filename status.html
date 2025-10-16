@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Status Page - SDEC Dashboard</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+    }
+    
+    body { 
+        font-family: "Poppins", sans-serif; 
+        margin:0; 
+        padding:0; 
+        background: linear-gradient(135deg, #f0f4f0 0%, #e0f2e9 100%);
+        min-height: 100vh;
+    }
+    
+    header.header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 1.2rem 2rem;
+        background: linear-gradient(90deg, #2e7d32, #66bb6a);
+        color: white;
+        border-radius: 0 0 15px 15px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        position: relative;
+        overflow: hidden;
+    }
+    
+    header.header::before {
+        content: "";
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        width: 200%;
+        height: 200%;
+        background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0) 70%);
+        pointer-events: none;
+    }
+    
+    header.header h1 { 
+        font-size: 1.6rem; 
+        font-weight: 600;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .back-btn {
+        background: white;
+        color: #2e7d32;
+        font-weight: bold;
+        padding: 0.6rem 1.2rem;
+        border-radius: 10px;
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        box-shadow: 0 3px 6px rgba(0,0,0,0.2);
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        position: relative;
+        z-index: 1;
+    }
+    
+    .back-btn:hover {
+        background: #2e7d32;
+        color: white;
+        transform: translateY(-2px);
+        box-shadow: 0 5px 12px rgba(0,0,0,0.3);
+    }
+
+    .container { 
+        padding: 1.5rem; 
+        display: flex; 
+        flex-direction: column; 
+        gap: 2rem; 
+        max-width: 1000px; 
+        margin: auto; 
+    }
+    
+    .status-section { 
+        margin-top: 1rem; 
+        background: white;
+        border-radius: 12px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        transition: all 0.3s ease;
+    }
+    
+    .status-section:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 16px rgba(0,0,0,0.12);
+    }
+    
+    .status-section h2 { 
+        color: #2e7d32; 
+        border-bottom: 2px solid #2e7d32; 
+        padding-bottom: 0.5rem; 
+        margin-bottom: 1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+        font-size: 1.4rem;
+    }
+    
+    .category { 
+        margin-top: 1.5rem; 
+        background: #f8f9fa;
+        border-radius: 8px;
+        padding: 1rem;
+        transition: all 0.3s ease;
+    }
+    
+    .category:hover {
+        background: #f1f8e9;
+    }
+    
+    .category h3 { 
+        color: #1b5e20; 
+        padding-bottom: 0.5rem; 
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        font-size: 1.1rem;
+    }
+    
+    .location-list { 
+        list-style: none; 
+        padding: 0; 
+        margin: 0; 
+    }
+    
+    .location-item { 
+        background: white; 
+        padding: 1rem; 
+        margin-bottom: 0.8rem; 
+        border-radius: 8px; 
+        cursor: pointer; 
+        transition: all 0.3s ease;
+        border-left: 4px solid #2e7d32;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+    
+    .location-item:hover { 
+        background: #e8f5e9; 
+        transform: translateX(5px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    
+    .location-header { 
+        display: flex; 
+        justify-content: space-between; 
+        align-items: center; 
+        font-weight: bold; 
+        font-size: 1.05rem; 
+    }
+    
+    .projects { 
+        font-size: 0.9rem; 
+        color: #555; 
+        margin-top: 0.8rem; 
+        display: flex; 
+        flex-direction: column; 
+        gap: 0.6rem; 
+    }
+    
+    .project { 
+        padding: 0.5rem 0.8rem; 
+        background: #e0f2f1; 
+        border-radius: 6px; 
+        transition: all 0.3s ease;
+    }
+    
+    .project:hover {
+        background: #b2dfdb;
+        transform: translateX(3px);
+    }
+    
+    .sensor { 
+        padding: 0.3rem 0.5rem; 
+        border-radius: 4px; 
+        font-weight: bold; 
+        margin-right: 0.3rem; 
+        display: inline-block; 
+        margin-top: 0.3rem; 
+        font-size: 0.8rem;
+        transition: all 0.3s ease;
+    }
+    
+    .sensor-normal { 
+        background: #4caf50; 
+        color: white; 
+    }
+    
+    .sensor-problem { 
+        background: #f44336; 
+        color: white; 
+    }
+    
+    .status-online { 
+        color: #4caf50; 
+        font-weight: bold; 
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+    }
+    
+    .status-offline { 
+        color: #f44336; 
+        font-weight: bold; 
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+    }
+    
+    .status-indicator {
+        display: inline-block;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        margin-right: 0.3rem;
+    }
+    
+    .online-indicator {
+        background: #4caf50;
+        animation: pulse 2s infinite;
+    }
+    
+    .offline-indicator {
+        background: #f44336;
+    }
+    
+    .stats-summary {
+        display: flex;
+        justify-content: space-between;
+        background: white;
+        border-radius: 12px;
+        padding: 1.2rem;
+        margin-bottom: 1.5rem;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+    }
+    
+    .stat-item {
+        text-align: center;
+        flex: 1;
+        padding: 0.5rem;
+    }
+    
+    .stat-value {
+        font-size: 1.8rem;
+        font-weight: bold;
+        color: #2e7d32;
+    }
+    
+    .stat-label {
+        font-size: 0.9rem;
+        color: #666;
+    }
+    
+    .filter-tabs {
+        display: flex;
+        gap: 0.5rem;
+        margin-bottom: 1.5rem;
+    }
+    
+    .filter-tab {
+        padding: 0.7rem 1.2rem;
+        background: white;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+    }
+    
+    .filter-tab:hover {
+        background: #e8f5e9;
+        transform: translateY(-2px);
+    }
+    
+    .filter-tab.active {
+        background: #2e7d32;
+        color: white;
+    }
+    
+    @keyframes pulse {
+        0% { opacity: 1; }
+        50% { opacity: 0.5; }
+        100% { opacity: 1; }
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 2rem;
+        color: #666;
+    }
+    
+    .empty-state i {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+        color: #bdbdbd;
+    }
+    
+    @media (max-width: 768px) {
+        .container {
+            padding: 1rem;
+        }
+        
+        .stats-summary {
+            flex-direction: column;
+            gap: 1rem;
+        }
+        
+        .filter-tabs {
+            flex-wrap: wrap;
+        }
+        
+        .location-header {
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 0.5rem;
+        }
+    }
+</style>
+</head>
+<body>
+<header class="header">
+    <h1><i class="fas fa-chart-line"></i> SDEC Dashboard - Status</h1>
+    <button class="back-btn" onclick="goBack()"><i class="fas fa-arrow-left"></i> Back to Dashboard</button>
+</header>
+
+<div class="container" id="container">
+    <!-- Stats summary will be inserted here -->
+    <!-- Filter tabs will be inserted here -->
+    <!-- Filtered section will be inserted here -->
+</div>
+
+<script>
+// Location data
+const locationData = {
+    "santubong": { name:"Santubong", status:"online", category:"Farming", projects:["Precision Farming","Smart Irrigation"] },
+    "rampangi": { name:"Rampangi", status:"online", category:"Farming", projects:["Crop Monitoring","Yield Optimization"] },
+    "semenggok-1": { name:"Semenggok ARC", status:"online", category:"Farming", projects:["Agricultural Research","Crop Testing"] },
+    "semenggok-2": { name:"Semenggok IPS", status:"online", category:"Farming", projects:["Integrated Pest System","Crop Protection"] },
+    "oya": { name:"Oya", status:"online", category:"Farming", projects:["Agricultural Training","Crop Demonstration"] },
+    "sg-baji": { name:"Sg. Baji", status:"offline", category:"Farming", projects:["Agropark Development","Community Farming"] },
+    "kabuloh": { name:"Kabuloh", status:"online", category:"Farming", projects:["Northern Region Farming","Crop Research"] },
+    "lubok-antusg": { name:"Lubok Antu", status:"offline", category:"Aquaculture", projects:["Aquaculture Development","Fish Farming"] },
+    "sg-sebiew": { name:"Sg. Sebiew", status:"offline", category:"Aquaculture", projects:["Coastal Aquaculture","Marine Farming"] },
+    "cattle-farm": { name:"Cattle Farm", status:"offline", category:"Livestock", projects:["Livestock Management","Animal Health"] }
+};
+
+// Generate sensors based on location status
+function generateSensors(status) {
+    const sensors = ["Sensor 1","Sensor 2","Sensor 3"];
+    return sensors.map(sensor => {
+        if(status === "online") return `<span class="sensor sensor-normal">${sensor}: 100%</span>`;
+        else return `<span class="sensor sensor-problem">${sensor}: N/A </span>`;
+    }).join('');
+}
+
+// Get status filter from query string
+const urlParams = new URLSearchParams(window.location.search);
+const filterStatus = urlParams.get('status') || 'all';
+
+// Calculate stats
+function calculateStats() {
+    let onlineCount = 0;
+    let offlineCount = 0;
+    let totalCount = 0;
+    
+    Object.values(locationData).forEach(loc => {
+        totalCount++;
+        if(loc.status === "online") onlineCount++;
+        else offlineCount++;
+    });
+    
+    return {
+        online: onlineCount,
+        offline: offlineCount,
+        total: totalCount,
+        onlinePercentage: Math.round((onlineCount / totalCount) * 100)
+    };
+}
+
+// Render stats summary
+function renderStatsSummary() {
+    const stats = calculateStats();
+    const statsDiv = document.createElement('div');
+    statsDiv.className = 'stats-summary';
+    
+    statsDiv.innerHTML = `
+        <div class="stat-item">
+            <div class="stat-value">${stats.total}</div>
+            <div class="stat-label">Total Locations</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-value" style="color:#4caf50">${stats.online}</div>
+            <div class="stat-label">Online Systems</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-value" style="color:#f44336">${stats.offline}</div>
+            <div class="stat-label">Offline Systems</div>
+        </div>
+        <div class="stat-item">
+            <div class="stat-value">${stats.onlinePercentage}%</div>
+            <div class="stat-label">Uptime</div>
+        </div>
+    `;
+    
+    return statsDiv;
+}
+
+// Render filter tabs
+function renderFilterTabs() {
+    const tabsDiv = document.createElement('div');
+    tabsDiv.className = 'filter-tabs';
+    
+    const tabs = [
+        { id: 'all', label: 'All Systems', icon: 'fas fa-layer-group' },
+        { id: 'online', label: 'Online', icon: 'fas fa-circle status-online' },
+        { id: 'offline', label: 'Offline', icon: 'fas fa-circle status-offline' }
+    ];
+    
+    tabs.forEach(tab => {
+        const button = document.createElement('button');
+        button.className = `filter-tab ${tab.id === filterStatus ? 'active' : ''}`;
+        button.innerHTML = `<i class="${tab.icon}"></i> ${tab.label}`;
+        button.onclick = () => {
+            window.location.href = `status.html?status=${tab.id}`;
+        };
+        tabsDiv.appendChild(button);
+    });
+    
+    return tabsDiv;
+}
+
+// Render locations by status
+function renderStatusSection(status) {
+    const section = document.createElement('div');
+    section.className = "status-section";
+    
+    let statusTitle = '';
+    let statusIcon = '';
+    
+    if (status === 'online') {
+        statusTitle = 'Online Systems';
+        statusIcon = '<i class="fas fa-plug"></i>';
+    } else if (status === 'offline') {
+        statusTitle = 'Offline Systems';
+        statusIcon = '<i class="fas fa-plug-circle-xmark"></i>';
+    } else {
+        statusTitle = 'All Systems';
+        statusIcon = '<i class="fas fa-network-wired"></i>';
+    }
+    
+    section.innerHTML = `<h2>${statusIcon} ${statusTitle}</h2>`;
+
+    const categories = {};
+    Object.entries(locationData).forEach(([key, loc]) => {
+        if(status === 'all' || loc.status === status) {
+            if(!categories[loc.category]) categories[loc.category] = [];
+            categories[loc.category].push({ key, ...loc });
+        }
+    });
+
+    // Check if there are any locations to display
+    if (Object.keys(categories).length === 0) {
+        const emptyState = document.createElement('div');
+        emptyState.className = 'empty-state';
+        emptyState.innerHTML = `
+            <i class="fas fa-inbox"></i>
+            <h3>No ${status} systems found</h3>
+            <p>There are currently no ${status} systems to display.</p>
+        `;
+        section.appendChild(emptyState);
+        return section;
+    }
+
+    Object.entries(categories).forEach(([catName, locations]) => {
+        const catDiv = document.createElement('div');
+        catDiv.className = "category";
+        
+        let categoryIcon = '';
+        if (catName === 'Farming') categoryIcon = '<i class="fas fa-seedling"></i>';
+        else if (catName === 'Livestock') categoryIcon = '<i class="fas fa-cow"></i>';
+        else if (catName === 'Aquaculture') categoryIcon = '<i class="fas fa-fish"></i>';
+        
+        catDiv.innerHTML = `<h3>${categoryIcon} ${catName} (${locations.length})</h3>`;
+
+        const ul = document.createElement('ul');
+        ul.className = "location-list";
+
+        locations.forEach(loc => {
+            const li = document.createElement('li');
+            li.className = "location-item";
+
+            const statusIndicator = loc.status === 'online' ? 
+                `<span class="status-indicator online-indicator"></span>` : 
+                `<span class="status-indicator offline-indicator"></span>`;
+                
+            const statusText = loc.status === 'online' ? 
+                `<span class="status-online">${statusIndicator} ONLINE</span>` : 
+                `<span class="status-offline">${statusIndicator} OFFLINE</span>`;
+
+            const projectsHTML = loc.projects.map(proj => {
+                const sensorHTML = generateSensors(loc.status);
+                return `<div class="project">${proj}<div>${sensorHTML}</div></div>`;
+            }).join('');
+
+            li.innerHTML = `
+                <div class="location-header">
+                    <span>${loc.name}</span>
+                    ${statusText}
+                </div>
+                <div class="projects">${projectsHTML}</div>
+            `;
+            li.onclick = () => { window.location.href = `details.html?location=${loc.key}`; };
+            ul.appendChild(li);
+        });
+
+        catDiv.appendChild(ul);
+        section.appendChild(catDiv);
+    });
+
+    return section;
+}
+
+// Initialize the page
+function initializePage() {
+    const container = document.getElementById('container');
+    
+    // Add stats summary
+    container.appendChild(renderStatsSummary());
+    
+    // Add filter tabs
+    container.appendChild(renderFilterTabs());
+    
+    // Add status section
+    container.appendChild(renderStatusSection(filterStatus));
+}
+
+// Initialize the page when loaded
+document.addEventListener('DOMContentLoaded', initializePage);
+
+function goBack() {
+    window.location.href = 'iotdashboard.html';
+}
+</script>
+</body>
+</html>
